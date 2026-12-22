@@ -160,6 +160,8 @@ window.PONTON = {
      --------------------------------------------------------------- */
   videoFond: "video/fond-2.mp4",
   videoFondMobile: "video/fond-mobile-2.mp4",
+  // Version légère du même film : elle démarre tout de suite, puis laisse la place à videoFondMobile (pleine qualité).
+  videoFondMobileDebut: "video/fond-mobile-debut.mp4",
   video: "video/aftermovie.mp4",
   videoAffiche: "video/aftermovie-affiche.jpg"
 };

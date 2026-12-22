@@ -316,7 +316,25 @@
     window.addEventListener("pageshow", lire);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) lire(); });
     hb.insertBefore(hv, hb.firstChild);
-    hv.src = portrait && C.videoFondMobile ? C.videoFondMobile : C.videoFond;
+    var finale = portrait && C.videoFondMobile ? C.videoFondMobile : C.videoFond;
+    var debut = portrait && C.videoFondMobile && C.videoFondMobileDebut;
+    hv.src = debut || finale;
+    // La version légère joue déjà : on charge la pleine qualité derrière, puis on passe le relais en fin de boucle
+    var eco = navigator.connection && navigator.connection.saveData;
+    if (debut && !eco && window.fetch) hv.addEventListener("playing", function () {
+      fetch(finale).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+        var leger = hv, hd = hv.cloneNode(false);
+        hd.removeAttribute("autoplay"); hd.autoplay = false; // elle attend son tour, au début du film
+        hd.muted = true; hd.src = URL.createObjectURL(b);
+        leger.loop = false;
+        leger.addEventListener("ended", function () {
+          hb.insertBefore(hd, leger);          // sous la version légère, qui garde sa dernière image
+          hd.addEventListener("playing", function () { setTimeout(function () { leger.remove(); }, 80); }, { once: true });
+          hd.addEventListener("error", function () { hd.remove(); hv = leger; leger.loop = true; lire(); }, { once: true });
+          hv = hd; lire();
+        }, { once: true });
+      }).catch(function () {});                 // en cas de souci, la version légère continue
+    }, { once: true });
     lire();
     // En pause quand on ne la voit plus : moins de batterie, défilement plus fluide
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) {
