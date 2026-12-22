@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privatiser le bateau · Ponton, Cahors</title>
+<meta name="description" content="Privatisez le bateau Ponton à Cahors pour votre séminaire, soirée d'équipe ou événement d'entreprise : DJ set, bar à bord, planches. Un appel sous 48 h, puis une proposition sur mesure.">
+<!-- TEST : retirer cette ligne au lancement --><meta name="robots" content="noindex">
+<meta name="theme-color" content="#10203f">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/icone-telephone.png">
+<meta property="og:title" content="Privatiser le bateau · Ponton">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:description" content="Séminaire, soirée d'équipe, afterwork : recevez vos invités à bord, au pied du pont Valentré.">
+<meta property="og:image" content="https://ponton-event.github.io/img/partage.jpg">
+<meta property="og:url" content="https://ponton-event.github.io/privatisations.html">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Ponton">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script src="config.js"></script>
+<script src="js/main.js" defer></script>
+</head>
+<body class="page prive-page">
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Ponton, accueil"><img src="img/logo-192.png" alt="" width="46" height="46">PONTON</a>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="./#agenda">Agenda</a>
+      <a href="./#ambiance">La soirée</a>
+      <a class="nav-privat" href="privatisations.html" aria-current="page">Privatiser</a>
+      <a href="benevoles.html">Bénévoles</a>
+      <a href="histoire.html">Notre histoire</a>
+      <a href="faq.html">FAQ</a>
+      <a class="btn" href="./#club" data-cta data-base="./">Être prévenu</a>
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu"><span></span></button>
+  </div>
+</header>
+
+<main id="contenu">
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Entreprises &amp; événements</span>
+    <h1>Privatiser</h1>
+    <p class="lead">Séminaire, soirée d'équipe, afterwork client ou fête de fin d'année : recevez vos invités à bord, au pied du pont Valentré. Une soirée clé en main, à l'image de votre entreprise.</p>
+  </div>
+</section>
+
+<section class="prive section" id="privatisations" aria-label="Demande de privatisation">
+  <div class="wrap">
+    <div class="reveal">
+      <ul class="checks">
+        <li>DJ set et bar à bord, comme une soirée Ponton</li>
+        <li>Formules boissons et planches sur mesure</li>
+        <li>Un seul interlocuteur pour tout organiser</li>
+      </ul>
+      <img class="prive-photo" src="img/pont-amis-1000.jpg" srcset="img/pont-amis-1000.jpg 1000w, img/pont-amis-1600.jpg 1600w" sizes="(max-width:860px) 100vw, 45vw" alt="Un groupe partage un verre autour d'une table sur le pont du bateau" width="1600" height="1066" loading="lazy">
+    </div>
+    <form class="form reveal" id="form-prive" novalidate>
+      <h3>Parlons de votre soirée</h3>
+      <p class="small" style="font-size:15px;margin-top:-6px">On vous appelle sous 48 h pour préciser votre projet, puis on vous envoie une proposition sur mesure.</p>
+      <div class="row2">
+        <label class="field" for="p-nom">Prénom et nom<input class="input" type="text" id="p-nom" name="nom" autocomplete="name" required></label>
+        <label class="field" for="p-ent">Entreprise ou groupe <span class="opt">(facultatif)</span><input class="input" type="text" id="p-ent" name="entreprise" autocomplete="organization"></label>
+      </div>
+      <div class="row2">
+        <label class="field" for="p-mail">E-mail<input class="input" type="email" id="p-mail" name="email" autocomplete="email" required></label>
+        <label class="field" for="p-tel">Téléphone<input class="input" type="tel" id="p-tel" name="tel" autocomplete="tel" required></label>
+      </div>
+      <div class="row2">
+        <label class="field" for="p-nb">Nombre de personnes envisagé<input class="input" type="number" id="p-nb" name="personnes" min="1" inputmode="numeric" required></label>
+        <label class="field" for="p-date">Date souhaitée<input class="input" type="text" id="p-date" name="date" placeholder="ex. samedi 26 juin 2027" required></label>
+      </div>
+      <label class="field" for="p-ville" data-multi hidden>Ville<select class="input" id="p-ville" name="ville" data-villes-select></select></label>
+      <label class="field" for="p-msg">Votre projet en quelques mots<textarea class="input" id="p-msg" name="message" placeholder="Séminaire, anniversaire, fin de projet… Dites-nous ce que vous imaginez."></textarea></label>
+      <label class="hp" aria-hidden="true">Ne pas remplir<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit">Être recontacté</button>
+      <p class="msg" id="prive-msg" role="status" aria-live="polite"></p>
+      <p class="small">Vos informations servent uniquement à répondre à votre demande.</p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <img class="logo" src="img/logo-192.png" alt="" width="88" height="88" loading="lazy">
+        <b>PONTON</b>
+        <p style="margin-top:10px">Alors, ça flotte&nbsp;? Soirées festives sur l'eau <span data-solo>à Cahors, au pied du pont Valentré.</span><span data-multi hidden>à Cahors et à Toulouse.</span></p>
+      </div>
+      <div><h3>Ponton</h3><ul><li><a href="./#agenda">Agenda</a></li><li><a href="./#ambiance">La soirée</a></li><li><a href="histoire.html">Notre histoire</a></li><li><a href="privatisations.html">Privatiser</a></li><li><a href="benevoles.html">Devenir bénévole</a></li></ul></div>
+      <div><h3>Pratique</h3><ul><li><a href="./#venir">Venir</a></li><li><a href="faq.html">FAQ</a></li><li><a href="https://www.helloasso.com/associations/ponton-nb" data-helloasso rel="noopener">Billetterie HelloAsso</a></li><li><a href="#" data-email>E-mail</a></li></ul></div>
+      <div><h3>Suivre</h3><ul><li><a href="#" data-reseau="instagram" rel="noopener">Instagram</a></li><li><a href="#" data-reseau="tiktok" rel="noopener">TikTok</a></li><li><a href="#" data-reseau="facebook" rel="noopener">Facebook</a></li><li><a href="./#club">Newsletter</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2027 Association Ponton NB · Allée des Soupirs, Cahors</span>
+      <span><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="bar" role="region" aria-label="Réservation rapide">
+  <p class="txt"><b data-next-short>Sam. 12 juin</b><span data-rdv>19 h 15</span> · <span data-prix-min>19,50 €</span></p>
+  <a class="btn" href="./#club" data-cta data-base="./">Être prévenu</a>
+</div>
+</body>
+</html>
