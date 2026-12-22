@@ -734,3 +734,8 @@ a.plan-ouvrir{text-decoration:none}
 @media (max-width:340px){.faq-list{grid-template-columns:minmax(0,1fr)!important}.step{grid-template-columns:84px minmax(0,1fr)!important}.step h3,.qa h3{font-size:18px;overflow-wrap:anywhere}.step .t{font-size:24px}}
 /* FAQ : une seule colonne sur téléphone, plus lisible */
 @media (max-width:640px){.faq-page .faq-list{grid-template-columns:minmax(0,1fr)}}
+/* Vidéo d'accueil : elle attend SOUS la photo, qui s'efface quand la lecture commence.
+   (Une vidéo transparente peut ne pas démarrer sur iPhone.) */
+.hero-video,.hero-bg.video-ok .hero-video{opacity:1;transition:none}
+.hero-bg img{position:relative;z-index:1;transition:opacity 1.2s ease}
+.hero-bg.video-ok img{opacity:0}

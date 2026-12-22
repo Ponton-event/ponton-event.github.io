@@ -291,22 +291,39 @@
   if (hb && (C.videoFond || C.videoFondMobile) && !eco && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     var hv = document.createElement("video");
     hv.className = "hero-video";
-    hv.muted = true; hv.loop = true; hv.playsInline = true; hv.autoplay = true;
-    hv.setAttribute("muted", ""); hv.setAttribute("playsinline", ""); hv.setAttribute("aria-hidden", "true");
+    // Réglages exigés par les iPhone, à poser AVANT le fichier
+    hv.muted = true; hv.defaultMuted = true; hv.loop = true; hv.playsInline = true; hv.autoplay = true; hv.preload = "auto";
+    ["muted", "playsinline", "webkit-playsinline", "autoplay", "loop"].forEach(function (k) { hv.setAttribute(k, ""); });
+    hv.setAttribute("aria-hidden", "true");
     // Selon la forme réelle du haut de page (pas de la fenêtre) : plus haut que large = vidéo verticale, plus nette
     var portrait = hb.clientHeight ? hb.clientWidth < hb.clientHeight : matchMedia("(max-aspect-ratio: 4/5)").matches;
-    hv.src = portrait && C.videoFondMobile ? C.videoFondMobile : C.videoFond;
     if (portrait && C.videoFondMobile) hv.classList.add("cadre-bas");
-    hv.addEventListener("playing", function () { hb.classList.add("video-ok"); }, { once: true });
-    hb.appendChild(hv);
-    var lire = function () { var pr = hv.play(); if (pr && pr.catch) pr.catch(function () {}); };
+    var visible = true;
+    var lire = function () {
+      if (!visible || !hv.paused) return;
+      hv.muted = true;
+      var pr = hv.play(); if (pr && pr.catch) pr.catch(function () {});
+    };
+    // Mode économie d'énergie : l'iPhone refuse le démarrage automatique.
+    // On réessaie quand la vidéo est prête, au retour sur la page, et au premier toucher.
+    var gestes = ["touchend", "click", "keydown"];
+    hv.addEventListener("playing", function () {
+      hb.classList.add("video-ok");
+      gestes.forEach(function (g) { document.removeEventListener(g, lire, true); });
+    }, { once: true });
+    gestes.forEach(function (g) { document.addEventListener(g, lire, true); });
+    hv.addEventListener("canplay", lire);
+    window.addEventListener("pageshow", lire);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) lire(); });
+    hb.insertBefore(hv, hb.firstChild);
+    hv.src = portrait && C.videoFondMobile ? C.videoFondMobile : C.videoFond;
     lire();
     // En pause quand on ne la voit plus : moins de batterie, défilement plus fluide
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) {
-      if (e[e.length - 1].isIntersecting) lire(); else hv.pause();
+      visible = e[e.length - 1].isIntersecting;
+      if (visible) lire(); else hv.pause();
     }).observe(hb);
   }
-
   /* ---------- Liens contact / réseaux ---------- */
   /* Réseaux sociaux : liens du pied de page + pastilles avec icônes */
   var RESEAUX = [
