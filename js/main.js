@@ -321,7 +321,12 @@
     hv.src = debut || finale;
     // La version légère joue déjà : on charge la pleine qualité derrière, puis on passe le relais en fin de boucle
     var eco = navigator.connection && navigator.connection.saveData;
-    if (debut && !eco && window.fetch) hv.addEventListener("playing", function () {
+    var releve = false, leg = hv;
+    // On attend que la version légère soit entièrement arrivée (ou 5 s de lecture) pour ne pas la ralentir
+    if (debut && !eco && window.fetch) hv.addEventListener("timeupdate", function () {
+      var bf = leg.buffered, fini = bf.length && bf.end(bf.length - 1) >= leg.duration - 0.3;
+      if (releve || !(fini || leg.currentTime > 5)) return;
+      releve = true;
       fetch(finale).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
         var leger = hv, hd = hv.cloneNode(false);
         hd.removeAttribute("autoplay"); hd.autoplay = false; // elle attend son tour, au début du film
@@ -334,7 +339,7 @@
           hv = hd; lire();
         }, { once: true });
       }).catch(function () {});                 // en cas de souci, la version légère continue
-    }, { once: true });
+    });
     lire();
     // En pause quand on ne la voit plus : moins de batterie, défilement plus fluide
     if ("IntersectionObserver" in window) new IntersectionObserver(function (e) {

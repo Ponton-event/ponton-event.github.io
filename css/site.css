@@ -737,5 +737,5 @@ a.plan-ouvrir{text-decoration:none}
 /* Vidéo d'accueil : elle attend SOUS la photo, qui s'efface quand la lecture commence.
    (Une vidéo transparente peut ne pas démarrer sur iPhone.) */
 .hero-video,.hero-bg.video-ok .hero-video{opacity:1;transition:none}
-.hero-bg img{position:relative;z-index:1;transition:opacity 1.2s ease}
-.hero-bg.video-ok img{opacity:0}
+.hero-bg img{position:relative;z-index:1}
+.hero-bg.video-ok img,.hero-bg.video-ok:has(.cadre-bas) img{opacity:0;transition:opacity .35s ease}
