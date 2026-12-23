@@ -12,7 +12,8 @@
     document.head.appendChild(us);
   }
   var DAY = 86400000;
-  var OPEN = !!C.billetterieOuverte;
+  var JOURS_COMPTE = 30; // le compte à rebours apparaît à J-30
+  var OPEN = false; // devient vrai dès que la prochaine date a son lien HelloAsso (calculé plus bas)
   var MS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   var MS_SHORT = ["janv.","févr.","mars","avril","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
   var JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
@@ -36,7 +37,6 @@
   function active(nom) {
     if (!VILLES[nom]) return false;
     if (nom === PRINC) return true;
-    if (nom === "Toulouse") return !!C.afficherToulouse;
     return VILLES[nom].afficher !== false;
   }
   function ville(nom) { var n = active(nom) ? nom : PRINC; var v = VILLES[n] || {}; v.nom = n; return v; }
@@ -56,11 +56,13 @@
       raw: x, d: d, v: ville(x.ville || PRINC),
       past: d < today,
       jours: Math.round((d - today) / DAY),
-      lien: x.lien || C.lienHelloAsso
+      lien: x.lien || C.lienHelloAsso,
+      ouvert: !!x.lien // la billetterie d'une date est ouverte dès que son lien est renseigné
     };
   });
   dates.sort(function (a, b) { return a.d - b.d; });
   var next = dates.filter(function (x) { return !x.past && !x.raw.complet; })[0] || dates.filter(function (x) { return !x.past; })[0] || null;
+  OPEN = !!(next && next.ouvert && !next.raw.complet);
   var plusieursVilles = MULTI;
 
   /* Tarifs d'une ville : entrées (hors options) et prix d'appel */
@@ -81,13 +83,14 @@
   /* ---------- Boutons principaux : un seul interrupteur ---------- */
   $$("[data-cta]").forEach(function (a) {
     var base = a.getAttribute("data-base") || "";
-    if (OPEN && next && !next.raw.complet) {
+    if (OPEN) {
       a.innerHTML = "Réserver <span class='arr' aria-hidden='true'>→</span>";
       a.href = next.lien;
       a.rel = "noopener";
       a.setAttribute("data-track", "reserver");
     } else {
-      a.textContent = "Être prévenu";
+      // Version longue là où il y a la place (haut de l'accueil, bas de page), courte dans le menu
+      a.textContent = a.hasAttribute("data-long") && next && !next.raw.complet ? "Être prévenu de l'ouverture" : "Être prévenu";
       a.href = base + "#club";
     }
   });
@@ -102,10 +105,14 @@
     var aVille = MULTI ? " · " + next.v.nom : "";
     $$("[data-next-long]").forEach(function (el) { el.textContent = cap(jourLong(next.d)) + " " + next.d.getFullYear() + aVille; });
     $$("[data-next-short]").forEach(function (el) { el.textContent = cap(JOURS[next.d.getDay()].slice(0, 3)) + ". " + jourCourt(next.d) + aVille; });
-    $$("[data-next-count]").forEach(function (el) { el.textContent = decompte(next.jours); });
+    // Compte à rebours seulement dans les 30 derniers jours ; avant, on affiche le prix d'entrée à la place
+    var proche = next.jours <= JOURS_COMPTE, prixNext = prixAppel(next.v);
+    $$("[data-next-label]").forEach(function (el) { el.textContent = proche || !prixNext ? "Prochaine date" : "Entrée"; });
+    $$("[data-next-count]").forEach(function (el) { el.textContent = proche ? decompte(next.jours) : prixNext ? cap(prixNext) : jourCourt(next.d); });
   } else {
     $$("[data-next-long],[data-next-short]").forEach(function (el) { el.textContent = "Nouvelles dates bientôt"; });
-    $$("[data-next-count]").forEach(function (el) { el.textContent = "Saison à venir"; });
+    $$("[data-next-label]").forEach(function (el) { el.textContent = "Prochaine date"; });
+    $$("[data-next-count]").forEach(function (el) { el.textContent = "Bientôt"; });
   }
   if (dates.length) {
     var a = dates[0].d, b = dates[dates.length - 1].d;
@@ -138,15 +145,20 @@
         btn = "";
       } else if (x.raw.complet) {
         pill = "<span class='pill full'>Complet</span>";
-        btn = "<a class='btn' href='#club' aria-disabled='true' tabindex='-1'>Complet</a>";
-        sous = "<small>Inscrivez-vous à la newsletter pour les prochaines dates.</small>";
-      } else if (OPEN) {
+        if (C.formulaireAttente) {
+          btn = "<button class='btn' type='button' data-attente='" + esc(x.raw.date) + "'>Liste d'attente</button>";
+          sous = "<small>On vous écrit si une place se libère.</small>";
+        } else {
+          btn = "<a class='btn' href='#club' aria-disabled='true' tabindex='-1'>Complet</a>";
+          sous = "<small>Inscrivez-vous à la newsletter pour les prochaines dates.</small>";
+        }
+      } else if (x.ouvert) {
         pill = x.raw.dernieresPlaces ? "<span class='pill hot'>Dernières places</span>" : "<span class='pill open'>Billetterie ouverte</span>";
         btn = "<a class='btn' href='" + esc(x.lien) + "' rel='noopener' data-track='reserver'>Réserver <span class='arr' aria-hidden='true'>→</span></a>";
         if (ap) sous = "<small>" + cap(ap) + " l'entrée</small>";
       } else {
         pill = "<span class='pill'>Billetterie bientôt</span>";
-        btn = "<a class='btn' href='#club'>Être prévenu</a>";
+        btn = "<a class='btn' href='#club' data-cta>Être prévenu de l'ouverture</a>";
         if (ap) sous = "<small>" + cap(ap) + " l'entrée</small>";
       }
       var titre = esc(x.raw.titre || "Soirée Ponton");
@@ -155,7 +167,7 @@
         "<div class='d'><span class='num'>" + (x.d.getDate() < 10 ? "0" : "") + x.d.getDate() + "</span><span class='mon'>" + MS_SHORT[x.d.getMonth()] + "<small>" + x.d.getFullYear() + "</small></span></div>" +
         "<div>" + (plusieursVilles ? "<span class='ville-tag'>" + esc(x.v.nom) + "</span>" : "") + "<h3>" + titre + "</h3>" +
         "<p class='meta'>" + cap(JOURS[x.d.getDay()]) + "<span class='dot'>·</span>Embarquement " + heure(x.v.rendezVous) + "</p>" +
-        "<div class='extra'>" + pill + (x.past ? "" : "<span class='countdown'>" + decompte(x.jours) + "</span>") + ics + "</div></div>" +
+        "<div class='extra'>" + pill + (x.past || x.jours > JOURS_COMPTE ? "" : "<span class='countdown'>" + decompte(x.jours) + "</span>") + ics + "</div></div>" +
         "<div class='act'>" + btn + sous + "</div>" +
         "</article>";
     }).join("") + (C.autresDatesBientot ?
@@ -163,7 +175,7 @@
         "<div class='d' aria-hidden='true'><span class='num'>?</span></div>" +
         "<div><h3>Prochaine date bientôt dévoilée</h3>" +
         "<p class='meta'>D'autres soirées arrivent. Les inscrits à la newsletter l'apprennent en premier.</p></div>" +
-        "<div class='act'><a class='btn ghost' href='#club'>Être prévenu</a></div>" +
+        "<div class='act'><a class='btn ghost' href='#club' data-cta>Être prévenu</a></div>" +
       "</article>" : "");
   }
 
@@ -193,9 +205,12 @@
     box.innerHTML = (avecToutes ? "<button type='button' data-choix=''>Toutes</button>" : "") +
       ACTIVES.map(function (n) { return "<button type='button' data-choix='" + esc(n) + "'>" + esc(n) + "</button>"; }).join("");
   }
-  $$("[data-lieu]").forEach(function (el) {
-    var v = VILLES[el.getAttribute("data-lieu")];
-    if (v) el.textContent = (v.adresse || v.lieu || "") + (v.precision ? ", " + v.precision.charAt(0).toLowerCase() + v.precision.slice(1) : ".");
+  // FAQ « Où embarque-t-on ? » : ajoute les autres villes affichées, s'il y en a
+  $$("[data-autres-lieux]").forEach(function (el) {
+    el.textContent = ACTIVES.filter(function (n) { return n !== PRINC; }).map(function (n) {
+      var v = VILLES[n];
+      return " À " + n + " : " + (v.adresse || v.lieu || "") + (v.precision ? ", " + v.precision.charAt(0).toLowerCase() + v.precision.slice(1) : ".");
+    }).join("");
   });
   $$("[data-villes-select]").forEach(function (s) {
     s.innerHTML = ACTIVES.map(function (n) { return "<option>" + esc(n) + "</option>"; }).join("") + (MULTI ? "<option>Peu importe</option>" : "");
@@ -383,7 +398,7 @@
         "location": { "@type": "Place", "name": cahors ? "Bateau Le Valentré, embarquement allée des Soupirs" : x.v.lieu, "address": { "@type": "PostalAddress", "streetAddress": x.v.lieu, "addressLocality": x.v.nom, "postalCode": x.v.codePostal || "", "addressCountry": "FR" } },
         "image": [site + "/img/partage.jpg"],
         "organizer": { "@type": "Organization", "name": "Ponton", "url": site + "/", "sameAs": [C.instagram, C.tiktok, C.facebook].filter(Boolean) },
-        "offers": minP !== null ? { "@type": "Offer", "price": minP, "priceCurrency": "EUR", "url": x.lien, "availability": x.raw.complet ? "https://schema.org/SoldOut" : (OPEN ? "https://schema.org/InStock" : "https://schema.org/PreOrder") } : undefined,
+        "offers": minP !== null ? { "@type": "Offer", "price": minP, "priceCurrency": "EUR", "url": x.lien, "availability": x.raw.complet ? "https://schema.org/SoldOut" : (x.ouvert ? "https://schema.org/InStock" : "https://schema.org/PreOrder") } : undefined,
         "typicalAgeRange": "18-"
       };
     });
@@ -583,14 +598,15 @@
     if (!MAIL_OK.test(fp.email.value.trim())) return manque(fp.email, "Indiquez un e-mail valide pour que l'on puisse vous répondre.");
     if (fp.tel.value.replace(/\D/g, "").length < 9) return manque(fp.tel, "Indiquez un numéro de téléphone pour que l'on puisse vous rappeler.");
     if (!nb || nb < 1) return manque(fp.personnes, "Indiquez le nombre de personnes envisagé.");
-    if (!fp.date.value.trim()) return manque(fp.date, "Indiquez la date souhaitée, même approximative.");
     if (fp._gotcha && fp._gotcha.value) return; // robot
     if (!C.formulairePrivatisation) {
       show(m, "Aperçu du site : la demande n'est pas encore envoyée (le formulaire n'est pas encore relié à la boîte e-mail).");
       return;
     }
     busy(fp, true, "Envoi…");
-    fetch(C.formulairePrivatisation, { method: "POST", body: new URLSearchParams(new FormData(fp)) })
+    var demande = new URLSearchParams(new FormData(fp));
+    if (!fp.date.value.trim()) demande.set("date", "À définir");
+    fetch(C.formulairePrivatisation, { method: "POST", body: demande })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j && j.result === "ok") {
@@ -603,6 +619,60 @@
       .catch(function () { show(m, "La demande n'a pas pu partir (problème de connexion). Réessayez dans un instant.", true); })
       .then(function () { busy(fp, false); });
   });
+
+  /* Liste d'attente d'une date complète → son propre Google Sheets (script Code-liste-attente.gs).
+     Rien à voir avec la newsletter : l'adresse ne sert qu'à prévenir si une place se libère. */
+  if (window.HTMLDialogElement && C.formulaireAttente) {
+    var att = document.createElement("dialog"), soiree = "";
+    att.className = "pop club attente";
+    att.setAttribute("aria-labelledby", "att-titre");
+    att.innerHTML = "<button type='button' class='pop-x' aria-label='Fermer'>×</button>" +
+      "<span class='eyebrow' data-att-date></span><h2 class='h2' id='att-titre'>Liste d'attente</h2>" +
+      "<p class='lead'>La soirée est complète, mais une place peut se libérer. Laissez-nous vos coordonnées, on vous écrit si c'est le cas.</p>" +
+      "<form class='club-form' id='form-attente' novalidate>" +
+      "<label class='field' for='a-nom'>Prénom et nom<input class='input' type='text' id='a-nom' name='nom' autocomplete='name' required></label>" +
+      "<label class='field' for='a-mail'>E-mail<input class='input' type='email' id='a-mail' name='email' autocomplete='email' required></label>" +
+      "<label class='field' for='a-places'>Nombre de places<select class='input' id='a-places' name='places'><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>" +
+      "<label class='hp' aria-hidden='true'>Ne pas remplir<input type='text' name='_gotcha' tabindex='-1' autocomplete='off'></label>" +
+      "<button class='btn' type='submit'>M'inscrire sur la liste</button><p class='msg' id='attente-msg' role='status' aria-live='polite'></p>" +
+      "<p class='att-note'>S'inscrire ne réserve pas de place. Vos informations servent uniquement à vous prévenir pour cette soirée. <a href='confidentialite.html'>Confidentialité</a></p></form>";
+    document.body.appendChild(att);
+    var fa = $("#form-attente");
+    $(".pop-x", att).addEventListener("click", function () { att.close(); });
+    att.addEventListener("click", function (e) { if (e.target === att) att.close(); });
+    att.addEventListener("close", function () { document.documentElement.classList.remove("pop-open"); });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-attente]");
+      if (!b) return;
+      var x = dates.filter(function (y) { return y.raw.date === b.getAttribute("data-attente"); })[0];
+      if (!x) return;
+      soiree = cap(jourLong(x.d)) + " " + x.d.getFullYear() + (MULTI ? " · " + x.v.nom : "");
+      $("[data-att-date]", att).textContent = soiree;
+      $("#attente-msg").className = "msg";
+      document.documentElement.classList.add("pop-open");
+      att.showModal();
+      setTimeout(function () { fa.nom.focus(); }, 60);
+      track("ouverture-attente");
+    });
+    fa.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var m = $("#attente-msg"), mail = fa.email.value.trim();
+      if (!fa.nom.value.trim()) { show(m, "Indiquez votre prénom et votre nom.", true); fa.nom.focus(); return; }
+      if (!MAIL_OK.test(mail)) { show(m, "Indiquez un e-mail valide, par exemple prenom@exemple.fr.", true); fa.email.focus(); return; }
+      if (fa._gotcha.value) return; // robot
+      var d = new URLSearchParams(new FormData(fa));
+      d.set("soiree", soiree);
+      busy(fa, true, "Envoi…");
+      fetch(C.formulaireAttente, { method: "POST", body: d })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.result === "ok") { show(m, "C'est noté ! Si une place se libère, on vous écrit à " + mail + "."); fa.reset(); track("liste-attente"); }
+          else show(m, (j && j.error) || "L'inscription n'a pas pu partir. Réessayez, ou écrivez-nous directement par e-mail.", true);
+        })
+        .catch(function () { show(m, "L'inscription n'a pas pu partir (problème de connexion). Réessayez dans un instant.", true); })
+        .then(function () { busy(fa, false); });
+    });
+  }
 
   /* Bénévoles → son propre Google Sheets (script Code-benevoles.gs) + e-mail d'alerte. */
   var fb = $("#form-benevole");

@@ -739,3 +739,12 @@ a.plan-ouvrir{text-decoration:none}
 .hero-video,.hero-bg.video-ok .hero-video{opacity:1;transition:none}
 .hero-bg img{position:relative;z-index:1}
 .hero-bg.video-ok img,.hero-bg.video-ok:has(.cadre-bas) img{opacity:0;transition:opacity .35s ease}
+
+/* Liste d'attente d'une soirée complète */
+.attente{max-height:calc(100dvh - 24px);overflow-y:auto}
+.attente .field{color:#fff}
+.attente .club-form .input{background:#fff;color:var(--ink);border-radius:14px}
+.attente .club-form .input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.attente .att-note{font-size:14px;color:#cddbf6}.attente .att-note a{color:#fff}
+/* Bouton « Être prévenu de l'ouverture » : tient sur les très petits téléphones */
+@media (max-width:360px){.btn[data-long],.date-row .act .btn{white-space:normal;text-align:center;max-width:100%;padding-left:18px;padding-right:18px;font-size:13px}}

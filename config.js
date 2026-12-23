@@ -9,12 +9,11 @@
 window.PONTON = {
 
   /* ---------------------------------------------------------------
-     1. L'INTERRUPTEUR
-     false = billetterie fermée : tous les boutons disent « Être prévenu »
-     true  = billetterie ouverte : tous les boutons disent « Réserver »
-             et mènent à la page HelloAsso de la date.
+     1. OUVRIR LA BILLETTERIE : rien à activer ici.
+     Dès qu'une date a son lien HelloAsso (section 2, « lien »), le site
+     passe tout seul de « Être prévenu » à « Réserver » pour cette date.
+     Quand la soirée est passée, le site passe à la date suivante.
      --------------------------------------------------------------- */
-  billetterieOuverte: false,
 
   /* true  = le formulaire HelloAsso s'ouvre dans une fenêtre, sur le site
      false = le bouton « Réserver » emmène simplement sur la page HelloAsso */
@@ -25,15 +24,6 @@ window.PONTON = {
      (« Website ID »). Laissez "" pour ne rien mesurer. */
   statistiques: "",
 
-  /* ---------------------------------------------------------------
-     1 bis. LE BOUTON TOULOUSE
-     false = le site ne parle que de Cahors (comme aujourd'hui)
-     true  = le site présente Cahors ET Toulouse : villes en haut de page,
-             agenda commun avec filtre, tarifs et infos pratiques par ville.
-             Pense à remplir la ville Toulouse (section 3) et ses dates.
-     --------------------------------------------------------------- */
-  afficherToulouse: false,
-
   /* Page HelloAsso de l'association (utilisée si une date n'a pas son lien) */
   lienHelloAsso: "https://www.helloasso.com/associations/ponton-nb",
 
@@ -42,9 +32,10 @@ window.PONTON = {
      date      : "AAAA-MM-JJ"
      ville     : "Cahors" (ou une autre ville décrite en section 3)
      titre     : le petit nom de la soirée
-     complet   : true quand la date est épuisée (affiche « Complet »)
+     complet   : true quand la date est épuisée (affiche « Complet »
+                 et le bouton « Liste d'attente », si elle est branchée en section 7)
      dernieresPlaces : true SEULEMENT si c'est vrai (ex. plus de 80 % vendu)
-     lien      : le lien HelloAsso de CETTE date (quand il existe)
+     lien      : le lien HelloAsso de CETTE date. Le coller ouvre la billetterie sur le site.
      --------------------------------------------------------------- */
   dates: [
     { date: "2027-06-12", ville: "Cahors", titre: "La soirée qui annonce l'été", complet: false, dernieresPlaces: false, lien: "" },
@@ -145,6 +136,11 @@ window.PONTON = {
      Collez entre les guillemets l'adresse de ce script, qui finit par /exec.
      Laissez "" tant que ce n'est pas prêt : le formulaire ne part pas. */
   formulaireBenevoles: "https://script.google.com/macros/s/AKfycbzMYWq2V5fB58qSQgdnGdSWPSqnXbtl4iJM1gw8x_3cmTN1olnVsHllZWHWCEDVjIXj/exec",
+
+  /* LISTE D'ATTENTE des soirées complètes (un autre Google Sheets, script Code-liste-attente.gs)
+     Collez ici l'adresse de ce script, qui finit par /exec.
+     Tant que c'est "", une soirée complète affiche simplement « Complet ». */
+  formulaireAttente: "",
 
   /* ---------------------------------------------------------------
      8. TÉMOIGNAGES (laisser vide [] pour masquer la section)
