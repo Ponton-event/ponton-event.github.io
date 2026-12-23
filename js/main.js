@@ -10,6 +10,7 @@
     var gs = document.createElement("script");
     gs.async = true; gs.src = "https://gc.zgo.at/count.js";
     gs.setAttribute("data-goatcounter", "https://" + C.statistiques + ".goatcounter.com/count");
+    gs.setAttribute("data-goatcounter-settings", JSON.stringify({ path: location.pathname.replace(/index\.html$/, "") })); // sans les « ?fbclid=… » ajoutés par les réseaux
     gs.onload = function () { track("visite"); };
     document.head.appendChild(gs);
   }
@@ -744,4 +745,37 @@
     if (/benevoles\.html/.test(h)) return track("vers-benevoles");
     if (/privatisations\.html/.test(h)) return track("vers-privatiser");
   }, true);
+
+  /* Mesures détaillées, anonymes : parties de page vraiment regardées, temps passé, formulaires commencés.
+     Chaque mesure part une seule fois par page, et n'est comptée qu'une fois par visiteur. */
+  if (gs && "IntersectionObserver" in window) {
+    var mesurees = {}, attente = [];
+    var mesurer = function (nom) { if (!mesurees[nom]) { mesurees[nom] = true; attente.push(nom); } };
+    setInterval(function () { if (attente.length && window.goatcounter && window.goatcounter.count) track(attente.shift()); }, 350);
+    // « Vu » : la partie est restée au milieu de l'écran pendant le temps donné
+    var regarder = function (el, nom, duree) {
+      var minuteur;
+      if (el) new IntersectionObserver(function (e) {
+        clearTimeout(minuteur);
+        if (e[e.length - 1].isIntersecting) minuteur = setTimeout(function () { mesurer(nom); }, duree);
+      }, { rootMargin: "-40% 0px -40% 0px" }).observe(el);
+    };
+    if ($("#agenda-list")) {
+      [[".briques", "soiree"], ["#agenda-list", "dates"], [".photos .duo", "photos"], ["#video", "video"], ["#soiree .steps", "deroule"], ["#venir", "infos"], ["#privatiser", "privatiser"], [".aussi", "rejoindre"], ["#club", "newsletter"]]
+        .forEach(function (p) { regarder($(p[0]), "vu-" + p[1], 1000); });
+    }
+    $$(".faq-cat").forEach(function (s) { regarder(s, "faq-" + s.id, 3000); });
+    [["#form-prive", "privatisation"], ["#form-benevole", "benevole"]].forEach(function (p) {
+      var f = $(p[0]);
+      if (f) f.addEventListener("input", function () { mesurer("debut-" + p[1]); });
+    });
+    // Temps passé sur la page, seulement quand elle est affichée et que la personne est active
+    var secondes = 0, actif = Date.now();
+    ["pointerdown", "pointermove", "touchstart", "scroll", "keydown"].forEach(function (t) { addEventListener(t, function () { actif = Date.now(); }, { passive: true }); });
+    setInterval(function () {
+      if (document.hidden || Date.now() - actif > 60000) return;
+      secondes++;
+      if (secondes === 10 || secondes === 30 || secondes === 60 || secondes === 180) mesurer("temps-" + secondes);
+    }, 1000);
+  }
 })();
