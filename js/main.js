@@ -699,7 +699,7 @@
     if (fb.tel.value.replace(/\D/g, "").length < 9) return manque(fb.tel, "Indiquez un numéro de téléphone pour que l'on puisse vous joindre.");
     if (!MAIL_OK.test(fb.email.value.trim())) return manque(fb.email, "Indiquez un e-mail valide, par exemple prenom@exemple.fr.");
     if (!coches("dates")) { var d1 = $("input[name=dates]", fb); return manque(d1 || fb.nom, "Cochez au moins une date qui vous conviendrait."); }
-    if (!fb.engagement.checked) return manque(fb.engagement, "Pour valider votre candidature, cochez la case d'engagement juste au-dessus du bouton.");
+    if (!fb.engagement.checked) return manque(fb.engagement, "Pour envoyer votre candidature, cochez la case juste au-dessus du bouton.");
     if (fb._gotcha && fb._gotcha.value) return; // robot
     if (!C.formulaireBenevoles) { show(m, "Aperçu du site : la candidature n'est pas encore envoyée (formulaire pas encore relié)."); return; }
     var data = new URLSearchParams();
@@ -715,7 +715,7 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (j && j.result === "ok") {
-          show(m, "Merci " + prenom + ", et bienvenue à bord ! Votre candidature est bien arrivée : nous vous recontactons très vite pour faire connaissance.");
+          show(m, "Merci " + prenom + ", votre candidature est bien arrivée ! Nous l'étudions et revenons vers vous pour vous dire si nous pouvons vous compter dans l'équipe.");
           fb.reset(); track("benevole");
         } else {
           show(m, (j && j.error) || "La candidature n'a pas pu partir. Réessayez, ou écrivez-nous directement par e-mail.", true);
