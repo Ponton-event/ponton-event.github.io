@@ -4,12 +4,14 @@
   "use strict";
   var C = window.PONTON || {};
 
-  /* Statistiques : charge Umami seulement si un identifiant est renseigné dans config.js */
-  if (C.statistiques && /^[0-9a-f-]{36}$/i.test(C.statistiques) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-    var us = document.createElement("script");
-    us.defer = true; us.src = "https://cloud.umami.is/script.js";
-    us.setAttribute("data-website-id", C.statistiques);
-    document.head.appendChild(us);
+  /* Statistiques : charge GoatCounter (sans cookie) seulement si un code est renseigné dans config.js.
+     « visite » n'est compté qu'une fois par visiteur : c'est le nombre de visiteurs du tableau de bord. */
+  if (C.statistiques && /^[a-z0-9-]{2,50}$/.test(C.statistiques) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    var gs = document.createElement("script");
+    gs.async = true; gs.src = "https://gc.zgo.at/count.js";
+    gs.setAttribute("data-goatcounter", "https://" + C.statistiques + ".goatcounter.com/count");
+    gs.onload = function () { track("visite"); };
+    document.head.appendChild(gs);
   }
   var DAY = 86400000;
   var JOURS_COMPTE = 30; // le compte à rebours apparaît à J-30
@@ -722,8 +724,8 @@
       .then(function () { busy(fb, false); });
   });
 
-  /* Petit relais vers l'outil de statistiques (branché plus tard) */
-  function track(name, data) { try { if (window.plausible) window.plausible(name); if (window.umami) window.umami.track(name, data); } catch (x) {} }
+  /* Petit relais vers l'outil de statistiques */
+  function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (x) {} }
 
   /* Clics mesurés : « Être prévenu », « Voir les dates », réseaux sociaux, e-mail, carte, agenda */
   document.addEventListener("click", function (e) {
@@ -731,7 +733,7 @@
     if (!a) return;
     var h = a.getAttribute("href") || "";
     if (a.getAttribute("data-track") === "reserver") return; // déjà compté plus haut
-    if (a.hasAttribute("data-cta")) return track("etre-prevenu", { page: location.pathname });
+    if (a.hasAttribute("data-cta")) return track("etre-prevenu");
     if (/#agenda$/.test(h)) return track("voir-les-dates");
     if (a.classList.contains("ics")) return track("ajout-agenda");
     if (/^mailto:/.test(h)) return track("email");

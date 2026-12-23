@@ -19,10 +19,10 @@ window.PONTON = {
      false = le bouton « Réserver » emmène simplement sur la page HelloAsso */
   billetterieIntegree: true,
 
-  /* Statistiques de visite (Umami, sans cookie).
-     Collez entre les guillemets l'identifiant du site donné par Umami
-     (« Website ID »). Laissez "" pour ne rien mesurer. */
-  statistiques: "",
+  /* Statistiques de visite (GoatCounter, sans cookie).
+     Mettez entre les guillemets votre code GoatCounter : "ponton" si votre
+     adresse est ponton.goatcounter.com. Laissez "" pour ne rien mesurer. */
+  statistiques: "ponton-event",
 
   /* Page HelloAsso de l'association (utilisée si une date n'a pas son lien) */
   lienHelloAsso: "https://www.helloasso.com/associations/ponton-nb",
