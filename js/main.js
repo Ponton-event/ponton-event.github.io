@@ -422,6 +422,20 @@
   }
   if (hero) { window.addEventListener("scroll", onScroll, { passive: true }); onScroll(); }
 
+  /* Accueil : le menu indique la partie que l'on regarde (Agenda, La soirée) */
+  var debut = $("#en-bref"), dates = $("#agenda"), finDates = $("#agenda-list"), fin = $("#soiree");
+  function reperer() {
+    var ligne = window.innerHeight * .4, ici = "";
+    function haut(el) { return el.getBoundingClientRect().top <= ligne; }
+    function bas(el) { return el.getBoundingClientRect().bottom > ligne; }
+    if (haut(dates) && bas(finDates)) ici = "#agenda";
+    else if (haut(debut) && bas(fin)) ici = "#ambiance";
+    $$("#nav a[href^='#']:not(.btn)").forEach(function (a) {
+      if (a.getAttribute("href") === ici) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    });
+  }
+  if (hero && debut && dates && finDates && fin) { window.addEventListener("scroll", reperer, { passive: true }); window.addEventListener("resize", reperer); reperer(); }
+
   /* ---------- Menu mobile ---------- */
   var mb = $(".menu-btn"), nav = $("#nav");
   if (mb && nav) {
