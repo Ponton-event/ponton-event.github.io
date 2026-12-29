@@ -737,7 +737,9 @@ a.plan-ouvrir{text-decoration:none}
 /* Vidéo d'accueil : elle attend SOUS la photo, qui s'efface quand la lecture commence.
    (Une vidéo transparente peut ne pas démarrer sur iPhone.) */
 .hero-video,.hero-bg.video-ok .hero-video{opacity:1;transition:none}
-.hero-bg img{position:relative;z-index:1}
+/* isolate : la photo reste SOUS le voile foncé, sinon les textes sont illisibles avant la vidéo */
+.hero-bg{isolation:isolate}
+.hero-bg img{position:relative;z-index:1;filter:brightness(.72)}
 .hero-bg.video-ok img,.hero-bg.video-ok:has(.cadre-bas) img{opacity:0;transition:opacity .35s ease}
 
 /* Liste d'attente d'une soirée complète */
